@@ -46,11 +46,59 @@ If everything was done correctly, your computer should now launch the graphical 
 
 ## Step 2: Prepare the system
 
+After booting into NixOS, open your configuration file with nano `sudo nano /etc/nixos/configuration.nix`
+
+To save and exit: (ctrl+x, y, enter)
+
+Run `sudo nixos-rebuild switch` to enable the changes.
+
+### Step 2.1: Wifi (optional)
+
+_If you use LAN, you can skip to step 2.2_
+
+If you use wifi, ensure the network manager is enabled `networking.networkmanager.enable = true;` in your NixOS configuration file. (should be by default if you used the graphical installer)
+
+Use either `nmtui` (User Interface) or `nmcli` to connect to your wifi.
+
+```sh
+nmcli radio wifi on
+nmcli device status
+nmcli device wifi rescan
+nmcli device wifi list
+```
+
+Copy your wifi SSID and connect with: `nmcli --ask device wifi connect "YOUR_WIFI_SSID"`, unless you don't have one set up, you will be prompted for a password.
+
+### Step 2.2: Initial configurations
+
+Enable flakes and hyprland by putting the following in your configuration.nix
+
+```nix
+{ config, pkgs, ... }:
+
+{
+    imports = [
+        ./hardware-configuration.nix
+    ];
+    # add the following lines here like so:
+    nix.settings.experimental-features = [ "nix-command" "flakes" ];
+    programs.hyprland = {
+        enable = true;
+        xwayland.enable = true;
+    };
+    # keep the remaining lines...
+}
+```
+
+Then enable the changes `sudo nixos-rebuild switch`.
+
 ## Step 3: System setup
 
-### Environment variables
+### Step 3.1: Environment variables
 
-In order to setup a host with your specific configurations, go to flake.nix and replace the following:
+In order to setup a host with your specific configurations, go to flake.nix and start by setting `laptop = true;` if you are using a laptop.
+
+Then replace the following:
 
 #### HOST_NAME
 
@@ -59,6 +107,8 @@ hostname
 ```
 
 #### MONITOR_NAME
+
+OBS:
 
 ```sh
 hyprctl monitors
@@ -103,3 +153,5 @@ or with:
 ```sh
 ip addr
 ```
+
+### Step 3.2: Build it!
